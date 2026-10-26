@@ -163,13 +163,15 @@ if (stageCarousel) {
 
 // Full-image badge/certificate carousel. Drive is the source link; local assets keep the image visible if a Drive file is private.
 const credentialData = [
-  { title: 'AWS AI & ML Scholars', kicker: 'BADGE / PROJECT COMPLETION', description: 'AWS AI & ML Scholars project-completion badge from the supplied credential sources.', drive: 'https://drive.google.com/file/d/1KZoo4ZNdWCYTYz29T-fFP4kGrXDXcSwy/view?usp=drive_link', image: 'https://drive.google.com/thumbnail?id=1KZoo4ZNdWCYTYz29T-fFP4kGrXDXcSwy&sz=w1600', fallback: 'assets/credentials/aws-ai-ml-scholars.webp', alt: 'AWS AI and ML Scholars project completion badge' },
-  { title: 'Python Essentials 1', kicker: 'BADGE / CISCO', description: 'Python Essentials 1 badge image from the supplied credential collection.', drive: 'https://drive.google.com/file/d/1pBoQtKG3i0c63hcLwAXQc9GY7oWtwITd/view', image: 'https://drive.google.com/thumbnail?id=1pBoQtKG3i0c63hcLwAXQc9GY7oWtwITd&sz=w1600', fallback: 'assets/credentials/python-essentials-1.png', alt: 'Cisco Python Essentials 1 badge' },
-  { title: 'Explore Generative AI', kicker: 'BADGE / GOOGLE CLOUD', description: 'Google Cloud badge image from the supplied local credential assets.', drive: 'https://drive.google.com/file/d/1olqAIpma3DYfGJOECo92S4TTSDFgYqVS/view', image: 'https://drive.google.com/thumbnail?id=1olqAIpma3DYfGJOECo92S4TTSDFgYqVS&sz=w1600', fallback: 'assets/credentials/google-genai.png', alt: 'Google Cloud Explore Generative AI badge' },
-  { title: 'Internship Certificate', kicker: 'CERTIFICATE / DEBADARSAN CONSULTING', description: 'Certificate image from the supplied local credential assets, with the linked Drive source available for the original document.', drive: 'https://drive.google.com/file/d/1L1EsmXl2v23vJmPKotprGsiHSCrA9XFh/view?usp=drive_link', image: 'https://drive.google.com/thumbnail?id=1L1EsmXl2v23vJmPKotprGsiHSCrA9XFh&sz=w1600', fallback: 'assets/credentials/internship-certificate.jpeg', alt: 'Debadarsan Consulting internship certificate for Neha Pati' },
+  { title: 'Certificate', kicker: 'CERTIFICATE / DRIVE SOURCE', description: 'The certificate supplied for this carousel. Open the original Drive file to view the full-resolution document.', drive: 'https://drive.google.com/file/d/1s86-oClVPeTDRNNry86qtudPqFw1vPKO/view?usp=drive_link', image: 'https://drive.google.com/thumbnail?id=1s86-oClVPeTDRNNry86qtudPqFw1vPKO&sz=w1600', fallback: '', alt: 'Certificate from the supplied Google Drive file' },
 ];
 const credentialCarousel = document.querySelector('.credential-carousel');
 if (credentialCarousel) {
+  const credentialsSection = credentialCarousel.closest('.credentials-showcase');
+  const credentialsHeading = credentialsSection?.querySelector('h2');
+  const credentialsIntro = credentialsSection?.querySelector('.section-heading > p');
+  if (credentialsHeading) credentialsHeading.innerHTML = 'Certificate,<br /><em>in full frame.</em>';
+  if (credentialsIntro) credentialsIntro.textContent = 'The supplied Drive certificate, presented as a focused full-image view with its original source link.';
   const image = credentialCarousel.querySelector('.credential-image');
   const media = credentialCarousel.querySelector('.credential-media');
   const current = credentialCarousel.querySelector('.credential-current');
@@ -178,13 +180,24 @@ if (credentialCarousel) {
   const description = credentialCarousel.querySelector('.credential-description');
   const source = credentialCarousel.querySelector('.credential-source');
   const dots = [...credentialCarousel.querySelectorAll('.credential-dot')];
+  const fallback = document.createElement('div');
+  fallback.className = 'credential-unavailable';
+  fallback.hidden = true;
+  fallback.innerHTML = '<strong>Open the original certificate</strong><span>Drive access is required for the full image preview.</span>';
+  media.appendChild(fallback);
+  dots.slice(1).forEach((dot) => dot.remove());
+  credentialCarousel.querySelector('.credential-total').textContent = '/ 01';
+  credentialCarousel.querySelector('.credential-prev')?.setAttribute('disabled', '');
+  credentialCarousel.querySelector('.credential-next')?.setAttribute('disabled', '');
   let credentialIndex = 0;
   const renderCredential = (index) => {
     credentialIndex = (index + credentialData.length) % credentialData.length;
     const item = credentialData[credentialIndex];
     media.classList.add('is-changing');
     window.setTimeout(() => {
-      image.onerror = () => { image.onerror = null; image.src = item.fallback; };
+      image.hidden = false;
+      fallback.hidden = true;
+      image.onerror = () => { image.onerror = null; image.hidden = true; fallback.hidden = false; };
       image.src = item.image;
       image.alt = item.alt;
       current.textContent = String(credentialIndex + 1).padStart(2, '0');
