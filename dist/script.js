@@ -1,5 +1,26 @@
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const themeButton = document.querySelector('.theme-toggle');
+const savedTheme = localStorage.getItem('neha-theme');
+if (savedTheme === 'dark' || savedTheme === 'light') document.body.dataset.theme = savedTheme;
+
+function syncThemeControl() {
+  const isDark = document.body.dataset.theme === 'dark';
+  themeButton?.setAttribute('aria-pressed', String(isDark));
+  themeButton?.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+  if (themeButton) {
+    themeButton.querySelector('.theme-icon').innerHTML = isDark ? '&#9788;' : '&#9790;';
+    themeButton.querySelector('.theme-label').textContent = isDark ? 'Dark' : 'Light';
+  }
+}
+syncThemeControl();
+themeButton?.addEventListener('click', () => {
+  const nextTheme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.body.dataset.theme = nextTheme;
+  localStorage.setItem('neha-theme', nextTheme);
+  syncThemeControl();
+});
+
 const cursorGlow = document.querySelector('.cursor-glow');
 if (cursorGlow && !reducedMotion) {
   window.addEventListener('pointermove', (event) => {
@@ -26,7 +47,7 @@ document.querySelectorAll('.project-toggle').forEach((button) => {
     const isOpen = button.getAttribute('aria-expanded') === 'true';
     button.setAttribute('aria-expanded', String(!isOpen));
     details.hidden = isOpen;
-    button.innerHTML = isOpen ? 'Inspect system <span>↗</span>' : 'Close system <span>↖</span>';
+    button.innerHTML = isOpen ? 'Read the build <span>&nearr;</span>' : 'Close the build <span>&nwarr;</span>';
   });
 });
 
@@ -48,7 +69,7 @@ if (!reducedMotion && window.matchMedia('(pointer: fine)').matches) {
       const rect = card.getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width - 0.5;
       const y = (event.clientY - rect.top) / rect.height - 0.5;
-      card.style.transform = `perspective(900px) rotateX(${y * -2.4}deg) rotateY(${x * 2.4}deg) translateY(-5px)`;
+      card.style.transform = `perspective(900px) rotateX(${y * -2.2}deg) rotateY(${x * 2.2}deg) translateY(-7px)`;
     });
     card.addEventListener('pointerleave', () => { card.style.transform = ''; });
   });
