@@ -1,6 +1,8 @@
+/* eslint-disable react/jsx-no-comment-textnodes */
 "use client"
 import { useEffect, useState } from "react"
 import type { CSSProperties } from "react"
+import Image from "next/image"
 
 const projects = [
   ["01","PRECISION AGRICULTURE","MaatiTrace","Satellite crop monitoring, farm registration, and farmer decision support.",["FastAPI","PostGIS","H3","React","Leaflet","STAC"],"https://maatitrace.in"],
